@@ -74,4 +74,4 @@ LOGIN_REDIRECT_URL = '/admin-panel/'
 LOGOUT_REDIRECT_URL = '/auth/login/'
 
 
-CSRF_TRUSTED_ORIGINS = ['https://tatts.onrender.com']
+CSRF_TRUSTED_ORIGINS = ['https://tatts-1.onrender.com']
