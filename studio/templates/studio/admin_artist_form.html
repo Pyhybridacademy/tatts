@@ -1,0 +1,60 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}{% if artist %}Edit{% else %}Add{% endif %} Artist{% endblock %}
+{% block page_title %}{% if artist %}Edit Artist{% else %}Add Artist{% endif %}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'admin_artists' %}" class="btn-action outline">← Back</a>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="form-section">
+    <div class="form-section-title">Artist Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Full Name *</label>
+        <input type="text" name="name" class="form-input" value="{{ artist.name|default:'' }}" placeholder="Artist name" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Specialty *</label>
+        <input type="text" name="specialty" class="form-input" value="{{ artist.specialty|default:'' }}" placeholder="e.g. Realism, Blackwork" required/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Bio</label>
+      <textarea name="bio" class="form-input" rows="4" placeholder="Short artist biography...">{{ artist.bio|default:'' }}</textarea>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Display Order</label>
+        <input type="number" name="order" class="form-input" value="{{ artist.order|default:0 }}" min="0"/>
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:0.15rem;">
+        <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
+          <input type="checkbox" name="active" {% if artist is None or artist.active %}checked{% endif %}
+            style="width:16px;height:16px;accent-color:var(--gold);"/>
+          <span class="form-label" style="margin:0;">Active (visible on site)</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-title">Photo</div>
+    {% if artist.photo %}
+    <div style="margin-bottom:1rem;">
+      <img src="{{ artist.photo.url }}" style="width:100px;height:100px;object-fit:cover;border:1px solid rgba(200,169,110,0.2);"/>
+      <div style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--gold-dim);margin-top:0.3rem;">Upload new to replace</div>
+    </div>
+    {% endif %}
+    <div class="form-group">
+      <label class="form-label">Profile Photo</label>
+      <input type="file" name="photo" class="form-input" accept="image/*" style="padding:0.5rem;cursor:pointer;"/>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;">
+    <button type="submit" class="btn-action">{% if artist %}Save Changes{% else %}Add Artist{% endif %}</button>
+    <a href="{% url 'admin_artists' %}" class="btn-action outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

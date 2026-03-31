@@ -1,0 +1,38 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}Gallery{% endblock %}
+{% block page_title %}Gallery{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'admin_gallery_add' %}" class="btn-action">+ Add Work</a>
+{% endblock %}
+{% block content %}
+{% if items %}
+<div class="gallery-admin-grid">
+  {% for item in items %}
+  <div class="gallery-card">
+    <div class="gallery-card-img">
+      <img src="{{ item.after_image.url }}" alt="{{ item.title }}"/>
+      {% if item.featured %}<div style="position:absolute;top:0.5rem;right:0.5rem;background:var(--gold);color:var(--ink);font-family:'Space Mono',monospace;font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;padding:0.2rem 0.5rem;">Featured</div>{% endif %}
+    </div>
+    <div class="gallery-card-body">
+      <div class="gallery-card-title">{{ item.title }}</div>
+      <div class="gallery-card-meta">{{ item.get_style_display }}{% if item.artist %} &bull; {{ item.artist.name }}{% endif %}</div>
+      <div class="gallery-card-actions">
+        <a href="{% url 'admin_gallery_edit' item.pk %}" class="btn-action outline" style="font-size:0.55rem;padding:0.4rem 0.8rem;">Edit</a>
+        <form method="post" action="{% url 'admin_gallery_delete' item.pk %}" onsubmit="return confirm('Delete this item?');" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-action danger" style="font-size:0.55rem;padding:0.4rem 0.8rem;">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:5rem 2rem;color:rgba(240,235,224,0.25);">
+  <div style="font-size:3rem;margin-bottom:1rem;">◉</div>
+  <p style="font-family:'Playfair Display',serif;font-size:1.3rem;">No gallery items yet</p>
+  <p style="font-size:0.9rem;margin-top:0.5rem;margin-bottom:1.5rem;">Add before &amp; after photos to showcase your work</p>
+  <a href="{% url 'admin_gallery_add' %}" class="btn-action">+ Add First Work</a>
+</div>
+{% endif %}
+{% endblock %}

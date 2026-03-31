@@ -1,0 +1,59 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_title %}Studio Settings{% endblock %}
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+
+  <div class="form-section">
+    <div class="form-section-title">Studio Identity</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Studio Name</label>
+        <input type="text" name="studio_name" class="form-input" value="{{ settings.studio_name }}" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instagram Handle</label>
+        <input type="text" name="instagram" class="form-input" value="{{ settings.instagram }}" placeholder="@yourstudio"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tagline</label>
+      <input type="text" name="tagline" class="form-input" value="{{ settings.tagline }}" placeholder="Your studio's main tagline..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Booking Intro Text</label>
+      <textarea name="booking_intro" class="form-input" rows="3">{{ settings.booking_intro }}</textarea>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-title">Contact & Location</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-input" value="{{ settings.phone }}" placeholder="+234 ..."/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-input" value="{{ settings.email }}"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Address</label>
+      <textarea name="address" class="form-input" rows="2">{{ settings.address }}</textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Google Maps Embed URL</label>
+      <input type="url" name="map_embed_url" class="form-input" value="{{ settings.map_embed_url }}" placeholder="https://maps.google.com/maps?q=...&output=embed"/>
+      <div style="font-family:'Space Mono',monospace;font-size:0.55rem;color:rgba(240,235,224,0.3);margin-top:0.4rem;line-height:1.6;">
+        Go to Google Maps → Share → Embed a map → copy the src URL from the iframe code
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;">
+    <button type="submit" class="btn-action">Save Settings</button>
+  </div>
+</form>
+{% endblock %}

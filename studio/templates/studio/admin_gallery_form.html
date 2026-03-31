@@ -1,0 +1,89 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}{% if item %}Edit{% else %}Add{% endif %} Gallery Work{% endblock %}
+{% block page_title %}{% if item %}Edit Work{% else %}Add Work{% endif %}{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'admin_gallery' %}" class="btn-action outline">← Back</a>
+{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="form-section">
+    <div class="form-section-title">Work Details</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Title *</label>
+        <input type="text" name="title" class="form-input" value="{{ item.title|default:'' }}" placeholder="e.g. Phoenix Rising" required/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Style</label>
+        <select name="style" class="form-input">
+          <option value="other" {% if item.style == 'other' %}selected{% endif %}>Other</option>
+          <option value="traditional" {% if item.style == 'traditional' %}selected{% endif %}>Traditional</option>
+          <option value="realism" {% if item.style == 'realism' %}selected{% endif %}>Realism</option>
+          <option value="blackwork" {% if item.style == 'blackwork' %}selected{% endif %}>Blackwork</option>
+          <option value="geometric" {% if item.style == 'geometric' %}selected{% endif %}>Geometric</option>
+          <option value="watercolor" {% if item.style == 'watercolor' %}selected{% endif %}>Watercolor</option>
+          <option value="japanese" {% if item.style == 'japanese' %}selected{% endif %}>Japanese</option>
+          <option value="tribal" {% if item.style == 'tribal' %}selected{% endif %}>Tribal</option>
+          <option value="fineline" {% if item.style == 'fineline' %}selected{% endif %}>Fine Line</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Artist</label>
+        <select name="artist" class="form-input">
+          <option value="">— None —</option>
+          {% for a in artists %}
+          <option value="{{ a.pk }}" {% if item.artist_id == a.pk %}selected{% endif %}>{{ a.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group" style="display:flex;align-items:flex-end;gap:0.75rem;padding-bottom:0.1rem;">
+        <label style="display:flex;align-items:center;gap:0.6rem;cursor:pointer;">
+          <input type="checkbox" name="featured" {% if item.featured %}checked{% endif %}
+            style="width:16px;height:16px;accent-color:var(--gold);"/>
+          <span class="form-label" style="margin:0;">Mark as Featured</span>
+        </label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea name="description" class="form-input" rows="3" placeholder="Brief description of this piece...">{{ item.description|default:'' }}</textarea>
+    </div>
+  </div>
+
+  <div class="form-section">
+    <div class="form-section-title">Images</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Before Image {% if not item %}*{% endif %}</label>
+        {% if item.before_image %}
+        <div style="margin-bottom:0.75rem;">
+          <img src="{{ item.before_image.url }}" style="height:120px;object-fit:cover;border:1px solid rgba(200,169,110,0.2);"/>
+          <div style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--gold-dim);margin-top:0.3rem;">Current image — upload new to replace</div>
+        </div>
+        {% endif %}
+        <input type="file" name="before_image" class="form-input" accept="image/*" {% if not item %}required{% endif %}
+          style="padding:0.5rem;cursor:pointer;"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">After Image {% if not item %}*{% endif %}</label>
+        {% if item.after_image %}
+        <div style="margin-bottom:0.75rem;">
+          <img src="{{ item.after_image.url }}" style="height:120px;object-fit:cover;border:1px solid rgba(200,169,110,0.2);"/>
+          <div style="font-family:'Space Mono',monospace;font-size:0.55rem;color:var(--gold-dim);margin-top:0.3rem;">Current image — upload new to replace</div>
+        </div>
+        {% endif %}
+        <input type="file" name="after_image" class="form-input" accept="image/*" {% if not item %}required{% endif %}
+          style="padding:0.5rem;cursor:pointer;"/>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:0.75rem;">
+    <button type="submit" class="btn-action">{% if item %}Save Changes{% else %}Add to Gallery{% endif %}</button>
+    <a href="{% url 'admin_gallery' %}" class="btn-action outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

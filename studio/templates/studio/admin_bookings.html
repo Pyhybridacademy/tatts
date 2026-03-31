@@ -1,0 +1,145 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}Bookings{% endblock %}
+{% block page_title %}Bookings{% endblock %}
+{% block content %}
+
+<!-- Filter bar -->
+<div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+  <a href="{% url 'admin_bookings' %}"
+    class="btn-action {% if not status_filter %}{% else %}outline{% endif %}"
+    style="font-size:0.6rem;padding:0.5rem 1rem;">All</a>
+  {% for val,label in status_choices %}
+  <a href="?status={{ val }}"
+    class="btn-action {% if status_filter == val %}{% else %}outline{% endif %}"
+    style="font-size:0.6rem;padding:0.5rem 1rem;">{{ label }}</a>
+  {% endfor %}
+</div>
+
+{% if bookings %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Client</th>
+        <th>Date & Time</th>
+        <th>Style</th>
+        <th>Artist</th>
+        <th>Description</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for b in bookings %}
+      <tr>
+        <td style="color:rgba(240,235,224,0.3);font-family:'Space Mono',monospace;font-size:0.6rem;">{{ b.pk }}</td>
+        <td>
+          <div style="font-family:'Playfair Display',serif;font-weight:700;color:var(--bone);">{{ b.full_name }}</div>
+          <div style="font-size:0.78rem;color:rgba(240,235,224,0.4);">{{ b.email }}</div>
+          <div style="font-size:0.78rem;color:rgba(240,235,224,0.4);">{{ b.phone }}</div>
+        </td>
+        <td>
+          <div style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--bone);">{{ b.preferred_date }}</div>
+          <div style="font-size:0.78rem;color:rgba(240,235,224,0.4);">{{ b.preferred_time|time:"H:i" }}</div>
+        </td>
+        <td>{{ b.tattoo_style|default:"—" }}</td>
+        <td>{{ b.artist.name|default:"Any" }}</td>
+        <td style="max-width:200px;">
+          <div style="font-size:0.85rem;color:rgba(240,235,224,0.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;" title="{{ b.description }}">
+            {{ b.description|truncatechars:60 }}
+          </div>
+          {% if b.placement %}
+          <div style="font-size:0.75rem;color:rgba(240,235,224,0.3);margin-top:0.2rem;">📍 {{ b.placement }}</div>
+          {% endif %}
+        </td>
+        <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+        <td>
+          <button onclick="openUpdateModal({{ b.pk }}, '{{ b.status }}', `{{ b.notes|escapejs }}`)"
+            class="btn-action outline" style="font-size:0.55rem;padding:0.4rem 0.75rem;white-space:nowrap;">
+            Update
+          </button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Pagination -->
+{% if bookings.has_other_pages %}
+<div style="display:flex;gap:0.5rem;margin-top:1.5rem;justify-content:center;">
+  {% if bookings.has_previous %}
+  <a href="?page={{ bookings.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+    class="btn-action outline" style="font-size:0.6rem;padding:0.5rem 1rem;">← Prev</a>
+  {% endif %}
+  <span style="font-family:'Space Mono',monospace;font-size:0.6rem;padding:0.5rem 1rem;color:var(--gold-dim);">
+    Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}
+  </span>
+  {% if bookings.has_next %}
+  <a href="?page={{ bookings.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}"
+    class="btn-action outline" style="font-size:0.6rem;padding:0.5rem 1rem;">Next →</a>
+  {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<div style="text-align:center;padding:5rem 2rem;color:rgba(240,235,224,0.25);">
+  <div style="font-size:3rem;margin-bottom:1rem;">◷</div>
+  <p style="font-family:'Playfair Display',serif;font-size:1.3rem;">No bookings found</p>
+</div>
+{% endif %}
+
+
+<!-- UPDATE MODAL -->
+<div id="updateModal" style="
+  display:none;position:fixed;inset:0;z-index:200;
+  background:rgba(5,5,5,0.88);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:1rem;
+">
+  <div style="background:var(--smoke);border:1px solid rgba(200,169,110,0.2);max-width:420px;width:100%;animation:modalIn 0.25s ease;">
+    <div style="padding:1.5rem 1.5rem 1rem;border-bottom:1px solid rgba(200,169,110,0.1);display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--bone);">Update Booking</h2>
+      <button onclick="closeUpdateModal()" style="background:none;border:none;color:var(--gold-dim);font-size:1.4rem;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <form id="updateForm" method="post" style="padding:1.5rem;">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select name="status" id="updateStatus" class="form-input">
+          {% for val,label in status_choices %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Internal Notes</label>
+        <textarea name="notes" id="updateNotes" class="form-input" rows="3" placeholder="Notes for your team..."></textarea>
+      </div>
+      <div style="display:flex;gap:0.75rem;">
+        <button type="submit" class="btn-action">Save</button>
+        <button type="button" onclick="closeUpdateModal()" class="btn-action outline">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<script>
+function openUpdateModal(pk, status, notes) {
+  const modal = document.getElementById('updateModal');
+  document.getElementById('updateForm').action = `/admin-panel/bookings/${pk}/update/`;
+  document.getElementById('updateStatus').value = status;
+  document.getElementById('updateNotes').value = notes;
+  modal.style.display = 'flex';
+}
+function closeUpdateModal() {
+  document.getElementById('updateModal').style.display = 'none';
+}
+document.getElementById('updateModal').addEventListener('click', function(e) {
+  if (e.target === this) closeUpdateModal();
+});
+</script>
+{% endblock %}

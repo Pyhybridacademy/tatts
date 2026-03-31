@@ -1,0 +1,103 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'admin_gallery_add' %}" class="btn-action">+ Add Work</a>
+{% endblock %}
+{% block content %}
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-label">Gallery Items</div>
+    <div class="stat-value">{{ gallery_count }}</div>
+    <div class="stat-sub"><a href="{% url 'admin_gallery' %}" style="color:var(--gold-dim);text-decoration:none;">Manage →</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active Artists</div>
+    <div class="stat-value">{{ artists_count }}</div>
+    <div class="stat-sub"><a href="{% url 'admin_artists' %}" style="color:var(--gold-dim);text-decoration:none;">Manage →</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Pending Bookings</div>
+    <div class="stat-value" style="color:var(--gold);">{{ pending_bookings }}</div>
+    <div class="stat-sub"><a href="{% url 'admin_bookings' %}?status=pending" style="color:var(--gold-dim);text-decoration:none;">Review →</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Total Bookings</div>
+    <div class="stat-value">{{ total_bookings }}</div>
+    <div class="stat-sub"><a href="{% url 'admin_bookings' %}" style="color:var(--gold-dim);text-decoration:none;">All bookings →</a></div>
+  </div>
+</div>
+
+<div style="background:var(--ash);border:1px solid rgba(200,169,110,0.1);padding:1.5rem;margin-bottom:1.5rem;">
+  <div style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold);margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid rgba(200,169,110,0.1);">
+    Recent Bookings
+  </div>
+  {% if bookings %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Date</th>
+          <th>Style</th>
+          <th>Artist</th>
+          <th>Status</th>
+          <th>Received</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in bookings %}
+        <tr>
+          <td>
+            <div style="font-family:'Playfair Display',serif;font-weight:700;color:var(--bone);">{{ b.full_name }}</div>
+            <div style="font-size:0.8rem;color:rgba(240,235,224,0.4);">{{ b.email }}</div>
+          </td>
+          <td>{{ b.preferred_date }} {{ b.preferred_time|time:"H:i" }}</td>
+          <td>{{ b.tattoo_style|default:"—" }}</td>
+          <td>{{ b.artist.name|default:"Any" }}</td>
+          <td><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></td>
+          <td style="font-size:0.8rem;color:rgba(240,235,224,0.4);">{{ b.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:1rem;">
+    <a href="{% url 'admin_bookings' %}" style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-dim);text-decoration:none;">
+      View all bookings →
+    </a>
+  </div>
+  {% else %}
+  <p style="color:rgba(240,235,224,0.3);font-size:0.95rem;">No bookings yet.</p>
+  {% endif %}
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+  <a href="{% url 'admin_gallery_add' %}" style="
+    display:flex;align-items:center;gap:1rem;
+    background:var(--ash);border:1px solid rgba(200,169,110,0.12);
+    padding:1.5rem;text-decoration:none;
+    transition:border-color 0.2s;
+  " onmouseover="this.style.borderColor='rgba(200,169,110,0.4)'" onmouseout="this.style.borderColor='rgba(200,169,110,0.12)'">
+    <span style="font-size:2rem;">🖼</span>
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-weight:700;color:var(--bone);">Add Gallery Work</div>
+      <div style="font-family:'Space Mono',monospace;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-dim);margin-top:0.2rem;">Upload before &amp; after</div>
+    </div>
+  </a>
+  <a href="{% url 'admin_artist_add' %}" style="
+    display:flex;align-items:center;gap:1rem;
+    background:var(--ash);border:1px solid rgba(200,169,110,0.12);
+    padding:1.5rem;text-decoration:none;
+    transition:border-color 0.2s;
+  " onmouseover="this.style.borderColor='rgba(200,169,110,0.4)'" onmouseout="this.style.borderColor='rgba(200,169,110,0.12)'">
+    <span style="font-size:2rem;">✦</span>
+    <div>
+      <div style="font-family:'Playfair Display',serif;font-weight:700;color:var(--bone);">Add Artist</div>
+      <div style="font-family:'Space Mono',monospace;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-dim);margin-top:0.2rem;">Add a team member</div>
+    </div>
+  </a>
+</div>
+
+{% endblock %}

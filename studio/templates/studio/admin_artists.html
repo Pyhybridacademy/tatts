@@ -1,0 +1,44 @@
+{% extends "studio/admin_base.html" %}
+{% block title %}Artists{% endblock %}
+{% block page_title %}Artists{% endblock %}
+{% block topbar_actions %}
+  <a href="{% url 'admin_artist_add' %}" class="btn-action">+ Add Artist</a>
+{% endblock %}
+{% block content %}
+{% if artists %}
+<div class="artist-grid">
+  {% for a in artists %}
+  <div class="artist-card">
+    <div class="artist-avatar">
+      {% if a.photo %}<img src="{{ a.photo.url }}" alt="{{ a.name }}"/>
+      {% else %}✦{% endif %}
+    </div>
+    <div style="flex:1;">
+      <div class="artist-name">{{ a.name }}</div>
+      <div class="artist-specialty">{{ a.specialty }}</div>
+      {% if not a.active %}
+      <span class="badge cancelled" style="margin-top:0.4rem;display:inline-block;">Inactive</span>
+      {% endif %}
+      {% if a.bio %}
+      <div style="font-size:0.85rem;color:rgba(240,235,224,0.4);margin-top:0.4rem;line-height:1.4;">{{ a.bio|truncatechars:80 }}</div>
+      {% endif %}
+      <div class="artist-actions">
+        <a href="{% url 'admin_artist_edit' a.pk %}" class="btn-action outline" style="font-size:0.55rem;padding:0.4rem 0.75rem;">Edit</a>
+        <form method="post" action="{% url 'admin_artist_delete' a.pk %}" onsubmit="return confirm('Delete {{ a.name }}?');" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn-action danger" style="font-size:0.55rem;padding:0.4rem 0.75rem;">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div style="text-align:center;padding:5rem 2rem;color:rgba(240,235,224,0.25);">
+  <div style="font-size:3rem;margin-bottom:1rem;">✦</div>
+  <p style="font-family:'Playfair Display',serif;font-size:1.3rem;">No artists yet</p>
+  <p style="font-size:0.9rem;margin-top:0.5rem;margin-bottom:1.5rem;">Add your team so clients can book specific artists</p>
+  <a href="{% url 'admin_artist_add' %}" class="btn-action">+ Add First Artist</a>
+</div>
+{% endif %}
+{% endblock %}

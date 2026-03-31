@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Admin{% endblock %} — INK & SOUL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Space+Mono:wght@400;700&family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root { --ink:#0a0a0a; --bone:#f0ebe0; --gold:#c8a96e; --gold-dim:#8a7149; --smoke:#141414; --ash:#1e1e1e; --panel:#181818; }
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--smoke);color:var(--bone);font-family:'Cormorant Garamond',serif;display:flex;min-height:100vh;}
+    .font-mono{font-family:'Space Mono',monospace;}
+    .font-display{font-family:'Playfair Display',serif;}
+
+    /* SIDEBAR */
+    .sidebar{
+      width:260px;flex-shrink:0;
+      background:var(--ink);
+      border-right:1px solid rgba(200,169,110,0.12);
+      display:flex;flex-direction:column;
+      position:fixed;top:0;left:0;bottom:0;z-index:50;
+      overflow-y:auto;
+    }
+    .sidebar-logo{
+      padding:2rem 1.5rem 1.5rem;
+      border-bottom:1px solid rgba(200,169,110,0.1);
+    }
+    .sidebar-logo-name{
+      font-family:'Playfair Display',serif;
+      font-size:1.3rem;font-weight:900;color:var(--gold);
+      letter-spacing:0.08em;
+    }
+    .sidebar-logo-sub{
+      font-family:'Space Mono',monospace;
+      font-size:0.5rem;letter-spacing:0.3em;text-transform:uppercase;
+      color:var(--gold-dim);margin-top:0.2rem;
+    }
+    .sidebar-nav{padding:1.5rem 0;flex:1;}
+    .nav-section-label{
+      font-family:'Space Mono',monospace;
+      font-size:0.5rem;letter-spacing:0.3em;text-transform:uppercase;
+      color:rgba(200,169,110,0.35);padding:0 1.5rem 0.5rem;
+    }
+    .nav-item{
+      display:flex;align-items:center;gap:0.75rem;
+      padding:0.65rem 1.5rem;
+      font-family:'Space Mono',monospace;font-size:0.65rem;
+      letter-spacing:0.1em;text-transform:uppercase;
+      color:rgba(240,235,224,0.45);
+      text-decoration:none;
+      transition:all 0.2s;
+      border-left:2px solid transparent;
+    }
+    .nav-item:hover{color:var(--bone);background:rgba(200,169,110,0.06);}
+    .nav-item.active{color:var(--gold);border-left-color:var(--gold);background:rgba(200,169,110,0.08);}
+    .nav-icon{font-size:0.9rem;width:16px;text-align:center;}
+    .sidebar-footer{
+      padding:1.5rem;
+      border-top:1px solid rgba(200,169,110,0.1);
+    }
+    .user-info{
+      font-family:'Space Mono',monospace;
+      font-size:0.58rem;letter-spacing:0.1em;
+      color:var(--gold-dim);margin-bottom:0.75rem;
+    }
+    .btn-logout{
+      display:block;width:100%;
+      font-family:'Space Mono',monospace;
+      font-size:0.6rem;font-weight:700;
+      letter-spacing:0.15em;text-transform:uppercase;
+      padding:0.6rem;text-align:center;
+      border:1px solid rgba(200,169,110,0.2);
+      color:var(--gold-dim);text-decoration:none;
+      transition:all 0.2s;
+    }
+    .btn-logout:hover{color:var(--gold);border-color:var(--gold);}
+
+    /* MAIN */
+    .main{margin-left:260px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+    .topbar{
+      background:var(--panel);
+      border-bottom:1px solid rgba(200,169,110,0.1);
+      padding:1.25rem 2rem;
+      display:flex;align-items:center;justify-content:space-between;
+      position:sticky;top:0;z-index:40;
+    }
+    .page-title{
+      font-family:'Playfair Display',serif;
+      font-size:1.5rem;font-weight:700;color:var(--bone);
+    }
+    .topbar-actions{display:flex;gap:0.75rem;align-items:center;}
+    .btn-action{
+      font-family:'Space Mono',monospace;
+      font-size:0.6rem;font-weight:700;
+      letter-spacing:0.15em;text-transform:uppercase;
+      padding:0.6rem 1.25rem;
+      background:var(--gold);color:var(--ink);
+      border:none;cursor:pointer;
+      text-decoration:none;
+      transition:all 0.2s;display:inline-block;
+    }
+    .btn-action:hover{background:var(--bone);}
+    .btn-action.outline{
+      background:transparent;color:var(--gold);
+      border:1px solid rgba(200,169,110,0.35);
+    }
+    .btn-action.outline:hover{background:rgba(200,169,110,0.1);}
+    .btn-action.danger{background:rgba(180,40,40,0.8);color:#fff;}
+    .btn-action.danger:hover{background:rgba(200,50,50,0.9);}
+
+    .content{padding:2rem;flex:1;}
+
+    /* MESSAGES */
+    .messages{margin-bottom:1.5rem;}
+    .message{
+      padding:0.75rem 1rem;margin-bottom:0.5rem;
+      font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.1em;
+    }
+    .message.success{background:rgba(50,150,80,0.15);border:1px solid rgba(50,150,80,0.3);color:#7ecf9e;}
+    .message.error{background:rgba(180,40,40,0.15);border:1px solid rgba(180,40,40,0.3);color:#e07070;}
+
+    /* CARDS */
+    .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+    .stat-card{
+      background:var(--ash);
+      border:1px solid rgba(200,169,110,0.12);
+      padding:1.5rem;
+    }
+    .stat-label{
+      font-family:'Space Mono',monospace;
+      font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;
+      color:var(--gold-dim);margin-bottom:0.5rem;
+    }
+    .stat-value{
+      font-family:'Playfair Display',serif;
+      font-size:2.5rem;font-weight:900;color:var(--bone);
+    }
+    .stat-sub{font-size:0.85rem;color:rgba(240,235,224,0.35);margin-top:0.25rem;}
+
+    /* TABLE */
+    .table-wrap{background:var(--ash);border:1px solid rgba(200,169,110,0.1);overflow-x:auto;}
+    table{width:100%;border-collapse:collapse;}
+    th{
+      font-family:'Space Mono',monospace;
+      font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;
+      color:var(--gold-dim);padding:1rem 1.25rem;
+      border-bottom:1px solid rgba(200,169,110,0.12);
+      text-align:left;
+    }
+    td{
+      padding:0.9rem 1.25rem;
+      border-bottom:1px solid rgba(255,255,255,0.04);
+      font-size:0.95rem;color:rgba(240,235,224,0.8);
+      vertical-align:middle;
+    }
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(200,169,110,0.04);}
+
+    /* BADGE */
+    .badge{
+      font-family:'Space Mono',monospace;
+      font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;
+      padding:0.25rem 0.6rem;display:inline-block;
+    }
+    .badge.pending{background:rgba(200,150,50,0.15);color:#c8a96e;border:1px solid rgba(200,169,110,0.2);}
+    .badge.confirmed{background:rgba(50,150,80,0.15);color:#7ecf9e;border:1px solid rgba(50,150,80,0.2);}
+    .badge.completed{background:rgba(80,80,200,0.15);color:#9090e0;border:1px solid rgba(80,80,200,0.2);}
+    .badge.cancelled{background:rgba(180,40,40,0.15);color:#e07070;border:1px solid rgba(180,40,40,0.2);}
+
+    /* FORM STYLES */
+    .form-section{background:var(--ash);border:1px solid rgba(200,169,110,0.1);padding:2rem;margin-bottom:1.5rem;}
+    .form-section-title{
+      font-family:'Playfair Display',serif;
+      font-size:1.1rem;font-weight:700;color:var(--gold);
+      margin-bottom:1.25rem;padding-bottom:0.75rem;
+      border-bottom:1px solid rgba(200,169,110,0.1);
+    }
+    .form-group{margin-bottom:1.1rem;}
+    .form-label{
+      display:block;
+      font-family:'Space Mono',monospace;
+      font-size:0.58rem;font-weight:700;letter-spacing:0.18em;text-transform:uppercase;
+      color:var(--gold-dim);margin-bottom:0.4rem;
+    }
+    .form-input{
+      width:100%;
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(200,169,110,0.18);
+      color:var(--bone);padding:0.7rem 0.9rem;
+      font-family:'Cormorant Garamond',serif;font-size:1rem;
+      outline:none;transition:border-color 0.2s;
+    }
+    .form-input:focus{border-color:var(--gold);}
+    .form-input::placeholder{color:rgba(240,235,224,0.2);}
+    select.form-input option{background:var(--smoke);}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+
+    /* GALLERY GRID */
+    .gallery-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1rem;}
+    .gallery-card{
+      background:var(--ash);border:1px solid rgba(200,169,110,0.1);
+      overflow:hidden;
+    }
+    .gallery-card-img{position:relative;aspect-ratio:1;overflow:hidden;}
+    .gallery-card-img img{width:100%;height:100%;object-fit:cover;}
+    .gallery-card-body{padding:0.85rem;}
+    .gallery-card-title{
+      font-family:'Playfair Display',serif;
+      font-size:0.95rem;font-weight:700;color:var(--bone);margin-bottom:0.25rem;
+    }
+    .gallery-card-meta{
+      font-family:'Space Mono',monospace;
+      font-size:0.5rem;letter-spacing:0.15em;text-transform:uppercase;
+      color:var(--gold-dim);margin-bottom:0.75rem;
+    }
+    .gallery-card-actions{display:flex;gap:0.5rem;}
+
+    /* ARTIST CARDS */
+    .artist-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem;}
+    .artist-card{
+      background:var(--ash);border:1px solid rgba(200,169,110,0.1);
+      padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;
+    }
+    .artist-avatar{
+      width:60px;height:60px;
+      background:var(--ink);border:1px solid rgba(200,169,110,0.2);
+      flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;
+      font-size:1.5rem;
+    }
+    .artist-avatar img{width:100%;height:100%;object-fit:cover;}
+    .artist-name{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--bone);}
+    .artist-specialty{font-family:'Space Mono',monospace;font-size:0.55rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold-dim);margin-top:0.2rem;}
+    .artist-actions{display:flex;gap:0.5rem;margin-top:0.75rem;}
+
+    /* RESPONSIVE */
+    @media(max-width:768px){
+      .sidebar{transform:translateX(-100%);}
+      .main{margin-left:0;}
+      .form-grid,.form-grid-3{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-name">INK &amp; SOUL</div>
+    <div class="sidebar-logo-sub">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Overview</div>
+    <a href="{% url 'admin_panel' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_panel' %}active{% endif %}">
+      <span class="nav-icon">◈</span> Dashboard
+    </a>
+    <div class="nav-section-label" style="margin-top:1rem;">Content</div>
+    <a href="{% url 'admin_gallery' %}" class="nav-item {% if 'gallery' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon">◉</span> Gallery
+    </a>
+    <a href="{% url 'admin_artists' %}" class="nav-item {% if 'artist' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon">✦</span> Artists
+    </a>
+    <div class="nav-section-label" style="margin-top:1rem;">Business</div>
+    <a href="{% url 'admin_bookings' %}" class="nav-item {% if 'booking' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon">◷</span> Bookings
+    </a>
+    <div class="nav-section-label" style="margin-top:1rem;">Config</div>
+    <a href="{% url 'admin_settings' %}" class="nav-item {% if request.resolver_match.url_name == 'admin_settings' %}active{% endif %}">
+      <span class="nav-icon">⚙</span> Settings
+    </a>
+    <a href="/" class="nav-item" target="_blank">
+      <span class="nav-icon">↗</span> View Site
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">Logged in as {{ request.user.username }}</div>
+    <a href="{% url 'auth_logout' %}" class="btn-logout">Sign Out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+    <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
+  </div>
+  <div class="content">
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="message {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+
+</body>
+</html>

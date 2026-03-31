@@ -1,0 +1,814 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ settings.studio_name }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #0a0a0a;
+      --bone: #f0ebe0;
+      --gold: #c8a96e;
+      --gold-dim: #8a7149;
+      --ash: #2a2a2a;
+      --smoke: #1a1a1a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--ink);
+      color: var(--bone);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+    }
+    .font-display { font-family: 'Playfair Display', serif; }
+    .font-mono { font-family: 'Space Mono', monospace; }
+
+    /* GRAIN OVERLAY */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 9999;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 1.5rem 2.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+      backdrop-filter: blur(2px);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; font-weight: 900; letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .nav-btns { display: flex; gap: 0.75rem; }
+    .btn-nav {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      padding: 0.6rem 1.4rem;
+      border: 1px solid var(--gold-dim);
+      color: var(--gold);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative; overflow: hidden;
+    }
+    .btn-nav::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: var(--gold);
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: -1;
+    }
+    .btn-nav:hover { color: var(--ink); }
+    .btn-nav:hover::before { transform: translateX(0); }
+    .btn-nav.primary {
+      background: var(--gold);
+      color: var(--ink);
+      border-color: var(--gold);
+    }
+    .btn-nav.primary::before { background: var(--bone); }
+    .btn-nav.primary:hover { color: var(--ink); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 8rem 2rem 4rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: -1;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(200,169,110,0.06) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(200,169,110,0.04) 0%, transparent 60%),
+        var(--ink);
+    }
+    .hero-ornament {
+      width: 1px; height: 80px;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      margin: 0 auto 2rem;
+    }
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.5rem;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 10vw, 8rem);
+      font-weight: 900; line-height: 0.9;
+      color: var(--bone);
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+    }
+    .hero-sub {
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      font-weight: 300;
+      color: rgba(240,235,224,0.6);
+      max-width: 500px; margin: 0 auto 3rem;
+      line-height: 1.6;
+    }
+    .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn-hero {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 1rem 2.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+    }
+    .btn-hero.primary {
+      background: var(--gold);
+      color: var(--ink);
+    }
+    .btn-hero.primary:hover {
+      background: var(--bone);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(200,169,110,0.3);
+    }
+    .btn-hero.secondary {
+      background: transparent;
+      color: var(--bone);
+      border: 1px solid rgba(240,235,224,0.3);
+    }
+    .btn-hero.secondary:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .scroll-hint {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    }
+    .scroll-hint span {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; letter-spacing: 0.25em; color: var(--gold-dim);
+      text-transform: uppercase;
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold-dim), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* SECTION */
+    section { padding: 6rem 2rem; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.35em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::before {
+      content: '';
+      display: block; width: 40px; height: 1px;
+      background: var(--gold);
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900; line-height: 1.1;
+      color: var(--bone);
+      margin-bottom: 1.5rem;
+    }
+
+    /* GALLERY */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 2px;
+      margin-top: 3rem;
+    }
+
+    /* BEFORE/AFTER SLIDER */
+    .ba-container {
+      position: relative; overflow: hidden;
+      aspect-ratio: 3/4;
+      background: var(--ash);
+      cursor: col-resize;
+      user-select: none;
+    }
+    .ba-container img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .ba-before { z-index: 1; }
+    .ba-after {
+      z-index: 2;
+      clip-path: inset(0 50% 0 0);
+      transition: clip-path 0.05s linear;
+    }
+    .ba-divider {
+      position: absolute; top: 0; bottom: 0; z-index: 3;
+      width: 2px; left: 50%;
+      background: var(--gold);
+      pointer-events: none;
+      transition: left 0.05s linear;
+    }
+    .ba-handle {
+      position: absolute; top: 50%; z-index: 4;
+      width: 44px; height: 44px;
+      background: var(--gold);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      box-shadow: 0 0 20px rgba(200,169,110,0.5);
+      transition: left 0.05s linear;
+    }
+    .ba-handle svg { color: var(--ink); }
+    .ba-labels {
+      position: absolute; bottom: 1rem; left: 0; right: 0;
+      z-index: 5; display: flex; justify-content: space-between;
+      padding: 0 0.75rem;
+      pointer-events: none;
+    }
+    .ba-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+      background: rgba(10,10,10,0.8);
+      color: var(--gold);
+      backdrop-filter: blur(4px);
+    }
+    .ba-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0; z-index: 3;
+      padding: 1.5rem 1rem 1rem;
+      background: linear-gradient(to top, rgba(10,10,10,0.9) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .ba-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--bone);
+    }
+    .ba-style {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem; letter-spacing: 0.2em;
+      color: var(--gold); text-transform: uppercase;
+      margin-top: 0.2rem;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(5,5,5,0.92);
+      backdrop-filter: blur(8px);
+      align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal {
+      background: var(--smoke);
+      border: 1px solid rgba(200,169,110,0.2);
+      max-width: 560px; width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: modalIn 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-header {
+      padding: 2rem 2rem 1rem;
+      border-bottom: 1px solid rgba(200,169,110,0.15);
+      display: flex; justify-content: space-between; align-items: flex-start;
+    }
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 900;
+      color: var(--bone);
+    }
+    .modal-close {
+      background: none; border: none;
+      color: var(--gold-dim); cursor: pointer;
+      font-size: 1.5rem; line-height: 1;
+      padding: 0.25rem;
+      transition: color 0.2s;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .modal-body { padding: 1.75rem 2rem 2rem; }
+
+    /* FORM */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+      display: block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold-dim); margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(200,169,110,0.2);
+      color: var(--bone);
+      padding: 0.75rem 1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--gold); }
+    .form-input::placeholder { color: rgba(240,235,224,0.25); }
+    select.form-input option { background: var(--smoke); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .btn-submit {
+      width: 100%;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 1rem;
+      background: var(--gold);
+      color: var(--ink);
+      border: none; cursor: pointer;
+      transition: all 0.25s ease;
+      margin-top: 0.5rem;
+    }
+    .btn-submit:hover {
+      background: var(--bone);
+      transform: translateY(-1px);
+    }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* LOCATION MODAL */
+    .map-wrap {
+      position: relative; padding-bottom: 65%;
+      overflow: hidden; background: var(--ash);
+    }
+    .map-wrap iframe {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      border: none;
+      filter: grayscale(0.7) contrast(1.1);
+    }
+    .location-info {
+      display: grid; gap: 1.25rem; margin-top: 1.5rem;
+    }
+    .info-row {
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .info-icon {
+      color: var(--gold); font-size: 1.1rem; margin-top: 0.1rem;
+      flex-shrink: 0;
+    }
+    .info-text { font-size: 1.05rem; line-height: 1.5; color: rgba(240,235,224,0.8); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(200,169,110,0.15);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem; font-weight: 900;
+      color: var(--gold); letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+    .footer-sub {
+      font-size: 0.9rem;
+      color: rgba(240,235,224,0.35);
+      letter-spacing: 0.05em;
+    }
+    .footer-divider {
+      width: 60px; height: 1px;
+      background: var(--gold-dim);
+      margin: 1.5rem auto;
+    }
+
+    /* EMPTY STATE */
+    .empty-gallery {
+      grid-column: 1/-1;
+      text-align: center; padding: 5rem 2rem;
+      color: rgba(240,235,224,0.3);
+    }
+    .empty-gallery-icon { font-size: 4rem; margin-bottom: 1rem; }
+
+    /* SUCCESS MESSAGE */
+    .form-success {
+      display: none;
+      text-align: center; padding: 2rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--gold);
+    }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.25rem; }
+      .nav-btns { gap: 0.5rem; }
+      .btn-nav { padding: 0.5rem 0.9rem; font-size: 0.6rem; }
+      .gallery-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">{{ settings.studio_name }}</div>
+  
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-ornament"></div>
+  <p class="hero-eyebrow">Est. Lagos &bull; Master Artists</p>
+  <h1 class="hero-title">
+    INK &amp;<br><em>SOUL</em>
+  </h1>
+  <p class="hero-sub">{{ settings.tagline }}</p>
+  <div class="hero-actions">
+    <button class="btn-hero primary" onclick="openModal('galleryModal')">
+      View Our Work
+    </button>
+    <button class="btn-hero secondary" onclick="openModal('locationModal')">
+      Find Us
+    </button>
+    <button class="btn-hero primary" onclick="openModal('bookingModal')" style="background:transparent;color:var(--gold);border:1px solid var(--gold);">
+      Book Session
+    </button>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+
+<!-- DIVIDER -->
+<div style="padding:5rem 2rem; text-align:center; background:var(--ink);">
+  <div class="section-label" style="justify-content:center;">
+    <span></span>The craft<span></span>
+  </div>
+  <h2 class="section-title" style="text-align:center;">
+    Every mark tells<br><em style="font-style:italic;color:var(--gold);">your story</em>
+  </h2>
+  <p style="color:rgba(240,235,224,0.5);font-size:1.15rem;max-width:520px;margin:1rem auto 2.5rem;line-height:1.7;">
+    Drag the handle across any piece to see the transformation. From bare skin to permanent art.
+  </p>
+  <button class="btn-hero primary" onclick="openModal('galleryModal')">View Full Gallery</button>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">{{ settings.studio_name }}</div>
+  <div class="footer-divider"></div>
+  <div style="display:flex;justify-content:center;gap:1.5rem;margin-bottom:1.5rem;">
+    <button class="btn-nav" onclick="openModal('galleryModal')">Work</button>
+    <button class="btn-nav" onclick="openModal('locationModal')">Location</button>
+    <button class="btn-nav primary" onclick="openModal('bookingModal')">Book</button>
+  </div>
+  {% if settings.instagram %}
+  <p style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;color:var(--gold-dim);margin-bottom:0.5rem;">{{ settings.instagram }}</p>
+  {% endif %}
+  <p class="footer-sub">{{ settings.phone }} &bull; {{ settings.email }}</p>
+  <div class="footer-divider"></div>
+  <p class="footer-sub">&copy; {% now "Y" %} {{ settings.studio_name }}. All rights reserved.</p>
+</footer>
+
+
+<!-- ============================================================ -->
+<!-- MODAL: GALLERY -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="galleryModal">
+  <div class="modal" style="max-width:900px;">
+    <div class="modal-header">
+      <div>
+        <div class="section-label" style="margin-bottom:0.5rem;">Portfolio</div>
+        <h2 class="modal-title">Our Work</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('galleryModal')">&#215;</button>
+    </div>
+    <div class="modal-body" style="padding:1.5rem;">
+      {% if gallery %}
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;">
+        {% for item in gallery %}
+        <div class="ba-container" id="gallery-ba-{{ item.pk }}" style="aspect-ratio:3/4;">
+          <img class="ba-before" src="{{ item.before_image.url }}" alt="Before"/>
+          <img class="ba-after" src="{{ item.after_image.url }}" alt="After"/>
+          <div class="ba-divider"></div>
+          <div class="ba-handle">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M8 3l-5 9 5 9M16 3l5 9-5 9"/>
+            </svg>
+          </div>
+          <div class="ba-labels">
+            <span class="ba-label">Before</span>
+            <span class="ba-label">After</span>
+          </div>
+          <div class="ba-overlay">
+            <div class="ba-title">{{ item.title }}</div>
+            <div class="ba-style">{{ item.get_style_display }}{% if item.artist %} &mdash; {{ item.artist.name }}{% endif %}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-gallery">
+        <div class="empty-gallery-icon">🖋</div>
+        <p style="font-family:'Playfair Display',serif;font-size:1.3rem;color:rgba(240,235,224,0.4);">Gallery coming soon</p>
+        <p style="font-size:0.9rem;margin-top:0.5rem;color:rgba(240,235,224,0.25);">Add work via the admin panel</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: LOCATION -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="locationModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="section-label" style="margin-bottom:0.5rem;">Find us</div>
+        <h2 class="modal-title">We Are Located</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('locationModal')">&#215;</button>
+    </div>
+    <div class="modal-body" style="padding:0;">
+      {% if settings.map_embed_url %}
+      <div class="map-wrap">
+        <iframe src="{{ settings.map_embed_url }}" allowfullscreen loading="lazy"></iframe>
+      </div>
+      {% endif %}
+      <div style="padding:1.75rem 2rem 2rem;">
+        <div class="location-info">
+          <div class="info-row">
+            <span class="info-icon">📍</span>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:0.35rem;">Address</div>
+              <div class="info-text">{{ settings.address }}</div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon">📞</span>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:0.35rem;">Phone</div>
+              <div class="info-text"><a href="tel:{{ settings.phone }}" style="color:inherit;text-decoration:none;">{{ settings.phone }}</a></div>
+            </div>
+          </div>
+          <div class="info-row">
+            <span class="info-icon">✉️</span>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:0.35rem;">Email</div>
+              <div class="info-text"><a href="mailto:{{ settings.email }}" style="color:inherit;text-decoration:none;">{{ settings.email }}</a></div>
+            </div>
+          </div>
+          {% if settings.instagram %}
+          <div class="info-row">
+            <span class="info-icon">📸</span>
+            <div>
+              <div style="font-family:'Space Mono',monospace;font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:0.35rem;">Instagram</div>
+              <div class="info-text">{{ settings.instagram }}</div>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+        <button class="btn-submit" style="margin-top:1.5rem;" onclick="closeModal('locationModal');openModal('bookingModal');">
+          Book A Session
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: BOOKING -->
+<!-- ============================================================ -->
+<div class="modal-backdrop" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="section-label" style="margin-bottom:0.5rem;">Reserve your chair</div>
+        <h2 class="modal-title">Book a Session</h2>
+      </div>
+      <button class="modal-close" onclick="closeModal('bookingModal')">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <p style="color:rgba(240,235,224,0.5);font-size:1rem;margin-bottom:1.5rem;line-height:1.6;">{{ settings.booking_intro }}</p>
+
+      <div id="bookingSuccess" class="form-success">
+        <div style="font-size:2rem;margin-bottom:0.5rem;">✦</div>
+        <p>Booking received!</p>
+        <p style="font-family:'Cormorant Garamond',serif;font-size:1rem;color:rgba(240,235,224,0.5);margin-top:0.5rem;">We'll reach out to confirm your session.</p>
+      </div>
+
+      <form id="bookingForm" method="post" action="{% url 'submit_booking' %}">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Full Name *</label>
+            <input type="text" name="full_name" class="form-input" placeholder="Your name" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone *</label>
+            <input type="tel" name="phone" class="form-input" placeholder="+234 ..." required/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email *</label>
+          <input type="email" name="email" class="form-input" placeholder="you@email.com" required/>
+        </div>
+        {% if artists %}
+        <div class="form-group">
+          <label class="form-label">Preferred Artist</label>
+          <select name="artist" class="form-input">
+            <option value="">Any available artist</option>
+            {% for artist in artists %}
+            <option value="{{ artist.pk }}">{{ artist.name }} — {{ artist.specialty }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Tattoo Style</label>
+            <select name="tattoo_style" class="form-input">
+              <option value="">Select style</option>
+              <option>Traditional</option>
+              <option>Realism</option>
+              <option>Blackwork</option>
+              <option>Geometric</option>
+              <option>Watercolor</option>
+              <option>Japanese</option>
+              <option>Tribal</option>
+              <option>Fine Line</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Placement</label>
+            <input type="text" name="placement" class="form-input" placeholder="e.g. Forearm, Chest"/>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Describe Your Vision *</label>
+          <textarea name="description" class="form-input" rows="3" placeholder="Tell us what you have in mind..." required style="resize:vertical;"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Preferred Date *</label>
+            <input type="date" name="preferred_date" class="form-input" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Time *</label>
+            <input type="time" name="preferred_time" class="form-input" required/>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit" id="bookBtn">Confirm Booking</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ─── MODAL SYSTEM ──────────────────────────────────────────────
+function openModal(id) {
+  document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    // Init any BA sliders inside this modal
+    modal.querySelectorAll('.ba-container').forEach(initSlider);
+  }
+}
+
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+// Close on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+  backdrop.addEventListener('click', e => {
+    if (e.target === backdrop) closeModal(backdrop.id);
+  });
+});
+
+// ESC key
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.active').forEach(m => closeModal(m.id));
+  }
+});
+
+// ─── BEFORE/AFTER SLIDER ──────────────────────────────────────
+function initSlider(container) {
+  if (container.dataset.sliderInited) return;
+  container.dataset.sliderInited = '1';
+
+  const afterImg = container.querySelector('.ba-after');
+  const divider = container.querySelector('.ba-divider');
+  const handle = container.querySelector('.ba-handle');
+  let dragging = false;
+
+  function setPosition(pct) {
+    pct = Math.min(95, Math.max(5, pct));
+    afterImg.style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+    divider.style.left = pct + '%';
+    handle.style.left = pct + '%';
+  }
+
+  function getPercent(e) {
+    const rect = container.getBoundingClientRect();
+    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    return ((clientX - rect.left) / rect.width) * 100;
+  }
+
+  container.addEventListener('mousedown', e => { dragging = true; setPosition(getPercent(e)); });
+  container.addEventListener('touchstart', e => { dragging = true; setPosition(getPercent(e)); }, { passive: true });
+  window.addEventListener('mousemove', e => { if (dragging) setPosition(getPercent(e)); });
+  window.addEventListener('touchmove', e => { if (dragging) setPosition(getPercent(e)); }, { passive: true });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('touchend', () => { dragging = false; });
+
+  setPosition(50);
+}
+
+// Init all visible sliders on load
+document.querySelectorAll('.ba-container').forEach(initSlider);
+
+// ─── BOOKING FORM ──────────────────────────────────────────────
+document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('bookBtn');
+  btn.disabled = true;
+  btn.textContent = 'Sending...';
+
+  const formData = new FormData(this);
+  try {
+    const res = await fetch('{% url "submit_booking" %}', {
+      method: 'POST',
+      body: formData,
+      headers: { 'X-CSRFToken': formData.get('csrfmiddlewaretoken') }
+    });
+    const data = await res.json();
+    if (data.success) {
+      this.style.display = 'none';
+      document.getElementById('bookingSuccess').style.display = 'block';
+    } else {
+      alert(data.message || 'Error submitting. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Confirm Booking';
+    }
+  } catch {
+    alert('Network error. Please try again.');
+    btn.disabled = false;
+    btn.textContent = 'Confirm Booking';
+  }
+});
+
+// Set min date to today
+const dateInput = document.querySelector('input[name="preferred_date"]');
+if (dateInput) {
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.setAttribute('min', today);
+}
+</script>
+</body>
+</html>
